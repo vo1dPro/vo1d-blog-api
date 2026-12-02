@@ -12,9 +12,15 @@ import { fileTypeFromBuffer } from 'file-type';
 import sharp from 'sharp';
 import { AppConfigService } from '../config/app-config.service.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { MediaKind, type MediaAsset } from '../generated/prisma/client.js';
+import { MediaKind, Prisma, type MediaAsset } from '../generated/prisma/client.js';
 import type { MediaResponse, UploadPurpose } from './media.types.js';
 import { StorageService } from './storage.service.js';
+import {
+  extractImagePalette,
+  imagePaletteJson,
+  readImagePalette,
+  type ImagePalette,
+} from './palette.js';
 import { nullableText } from '../common/text.js';
 import type { PaginationQueryDto, PaginatedResponseDto } from '../common/dto/pagination.dto.js';
 
@@ -28,6 +34,7 @@ interface ProcessedImage {
   height: number;
   kind: MediaKind;
   objectKey: string;
+  palette: ImagePalette | null;
 }
 
 @Injectable()
@@ -52,6 +59,7 @@ export class MediaService {
       height: asset.height,
       altText: asset.altText,
       kind: asset.kind,
+      palette: readImagePalette(asset.palette),
       createdAt: asset.createdAt.toISOString(),
     };
   }
@@ -125,6 +133,7 @@ export class MediaService {
               height: image.height,
               altText: nullableText(altText),
               kind: image.kind,
+              ...(image.palette ? { palette: imagePaletteJson(image.palette) } : {}),
               ...(purpose === 'ICON'
                 ? {
                     storage: 'DATABASE',
@@ -282,6 +291,51 @@ export class MediaService {
     }
   }
 
+  /** Samples colours for assets uploaded before palettes existed; failures are reported, not thrown. */
+  async backfillPalettes(
+    checkOnly = false,
+  ): Promise<{ pending: number; updated: number; empty: number; failed: number[] }> {
+    const assets = await this.prisma.mediaAsset.findMany({
+      where: { palette: { equals: Prisma.DbNull } },
+      orderBy: { id: 'asc' },
+    });
+    const result = { pending: assets.length, updated: 0, empty: 0, failed: [] as number[] };
+    if (checkOnly) return result;
+    for (const asset of assets) {
+      try {
+        const bytes =
+          asset.storage === 'DATABASE'
+            ? Buffer.from((await this.databaseContent(asset.id)).bytes)
+            : await this.storage.getObject(asset.objectKey, DATABASE_IMAGE_MAX_BYTES);
+        const palette = await extractImagePalette(bytes);
+        if (palette === null) {
+          // Fully transparent images have nothing to sample; leave them null for clients' defaults.
+          result.empty += 1;
+          continue;
+        }
+        await this.prisma.mediaAsset.update({
+          where: { id: asset.id },
+          data: { palette: imagePaletteJson(palette) },
+        });
+        result.updated += 1;
+      } catch (error: unknown) {
+        this.logger.error(`Palette backfill failed for media ${asset.id}`, error);
+        result.failed.push(asset.id);
+      }
+    }
+    return result;
+  }
+
+  private async samplePalette(image: Buffer): Promise<ImagePalette | null> {
+    try {
+      return await extractImagePalette(image);
+    } catch (error: unknown) {
+      // Colour is decorative; an unreadable sample must never block an otherwise valid upload.
+      this.logger.warn('Palette sampling failed; storing the image without one', error);
+      return null;
+    }
+  }
+
   private async validateFile(file: Express.Multer.File): Promise<void> {
     const extension = extname(file.originalname).toLocaleLowerCase('en-US');
     if (!ALLOWED_EXTENSIONS.has(extension)) {
@@ -339,6 +393,7 @@ export class MediaService {
       width: metadata.width,
       height: metadata.height,
       kind,
+      palette: await this.samplePalette(output),
       objectKey: `media/${now.getUTCFullYear()}/${month}/${randomUUID()}.webp`,
     };
   }

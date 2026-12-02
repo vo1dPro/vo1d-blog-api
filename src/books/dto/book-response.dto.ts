@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { MediaKind } from '../../generated/prisma/enums.js';
+import { MediaPaletteDto } from '../../media/dto/media-palette.dto.js';
 
 export class BookMediaResponseDto {
   @ApiProperty()
@@ -25,6 +26,13 @@ export class BookMediaResponseDto {
 
   @ApiProperty({ enum: MediaKind })
   kind!: MediaKind;
+
+  @ApiProperty({
+    type: MediaPaletteDto,
+    nullable: true,
+    description: 'Colours sampled from the image; null when the asset predates sampling.',
+  })
+  palette!: MediaPaletteDto | null;
 
   @ApiProperty({ format: 'date-time' })
   createdAt!: string;

@@ -35,6 +35,13 @@ const mediaSchema = z.object({
   height: z.number().nullable(),
   altText: z.string().nullable(),
   kind: z.string(),
+  palette: z
+    .object({
+      dominant: z.string().regex(/^#[0-9a-f]{6}$/),
+      average: z.string().regex(/^#[0-9a-f]{6}$/),
+      accent: z.string().regex(/^#[0-9a-f]{6}$/),
+    })
+    .nullable(),
 });
 
 describe('REST API with real PostgreSQL and S3-compatible storage', () => {
@@ -1163,6 +1170,8 @@ describe('REST API with real PostgreSQL and S3-compatible storage', () => {
       altText: 'Uploaded Cover',
       kind: 'IMAGE',
     });
+    // Colours are sampled at upload so clients never read cross-origin pixels.
+    expect(asset.palette).not.toBeNull();
     expect(asset.url).not.toContain('my-private-filename');
     const stored = await prisma.mediaAsset.findUniqueOrThrow({ where: { id: asset.id } });
     expect(stored.objectKey).toMatch(/^media\/\d{4}\/\d{2}\/[0-9a-f-]+\.webp$/);

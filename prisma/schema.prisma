@@ -119,6 +119,8 @@ model MediaAsset {
   height            Int?
   altText           String?
   kind              MediaKind
+  /// Neutral colours sampled at upload ({ dominant, average, accent } as #rrggbb); null until backfilled.
+  palette           Json?
   createdAt         DateTime      @default(now()) @db.Timestamptz(3)
   siteProfileAvatar SiteProfile[] @relation("SiteProfileAvatar")
   articleCovers     Article[]     @relation("ArticleCover")

@@ -1,4 +1,5 @@
 import type { MediaKind } from '../generated/prisma/enums.js';
+import type { ImagePalette } from './palette.js';
 
 export interface MediaResponse {
   id: number;
@@ -9,6 +10,7 @@ export interface MediaResponse {
   height: number | null;
   altText: string | null;
   kind: MediaKind;
+  palette: ImagePalette | null;
   createdAt: string;
 }
 

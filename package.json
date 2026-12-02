@@ -32,7 +32,8 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:migrate:status": "prisma migrate status",
     "admin:create": "tsx scripts/admin-create.ts",
-    "migrate:icons": "tsx scripts/migrate-database-icons.ts"
+    "migrate:icons": "tsx scripts/migrate-database-icons.ts",
+    "media:palettes": "tsx scripts/backfill-media-palettes.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1125.0",
