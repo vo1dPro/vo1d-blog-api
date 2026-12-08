@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
+import { MediaKind } from '../generated/prisma/enums.js';
 import { MediaService } from '../media/media.service.js';
 import type { UpdateSiteProfileDto } from './dto/site-profile.dto.js';
 
@@ -66,6 +67,9 @@ export class SiteProfileService {
       const media = await this.prisma.mediaAsset.findUnique({ where: { id: input.avatarMediaId } });
       if (media === null) {
         throw new NotFoundException('Avatar media asset not found');
+      }
+      if (media.kind !== MediaKind.IMAGE) {
+        throw new BadRequestException('Avatar media asset must have kind IMAGE');
       }
     }
     await this.prisma.siteProfile.update({ where: { id: PROFILE_ID }, data: input });

@@ -26,24 +26,43 @@ export class GamesService {
 
   async playing(): Promise<GamePresenceResponseDto> {
     const presence = await this.steamPresence.read();
-    const { appId, ...publicPresence } = presence;
-    if (presence.state !== 'playing') {
-      return { ...publicPresence, game: null, totalGameHours: 0 };
-    }
     // Use the same editorial fields and effective hours as the public player.
     const records = await this.prisma.game.findMany({
       where: { isVisible: true },
       include: { coverMedia: true },
     });
     const games = await this.mapGames(records);
-    const game = games.find((item) => item.steamAppId === appId) ?? null;
+    const totalGameHours = games.reduce((total, item) => total + item.playtimeHours, 0);
+    const baseExpiresAt = new Date(
+      Date.parse(presence.updatedAt) + presence.refreshAfterMs,
+    ).toISOString();
+    if (presence.state !== 'playing') {
+      return {
+        source: presence.source,
+        state: presence.state,
+        game: null,
+        totalGameHours,
+        updatedAt: presence.updatedAt,
+        expiresAt: presence.expiresAt,
+        refreshAfterMs: presence.refreshAfterMs,
+      };
+    }
+    const activeAppIds = presence.appIds ?? (presence.appId !== null ? [presence.appId] : []);
+    let game: GameResponseDto | null = null;
+    for (const activeAppId of activeAppIds) {
+      const matched = games.find((item) => item.steamAppId === activeAppId);
+      if (matched) {
+        game = matched;
+        break;
+      }
+    }
     return {
       source: 'steam',
       state: game ? 'playing' : 'idle',
       game,
-      totalGameHours: games.reduce((total, item) => total + item.playtimeHours, 0),
+      totalGameHours,
       updatedAt: presence.updatedAt,
-      expiresAt: presence.expiresAt,
+      expiresAt: game ? presence.expiresAt : baseExpiresAt,
       refreshAfterMs: presence.refreshAfterMs,
     };
   }

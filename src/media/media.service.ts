@@ -306,7 +306,7 @@ export class MediaService {
         const bytes =
           asset.storage === 'DATABASE'
             ? Buffer.from((await this.databaseContent(asset.id)).bytes)
-            : await this.storage.getObject(asset.objectKey, DATABASE_IMAGE_MAX_BYTES);
+            : await this.storage.getObject(asset.objectKey, this.config.mediaMaxUploadBytes);
         const palette = await extractImagePalette(bytes);
         if (palette === null) {
           // Fully transparent images have nothing to sample; leave them null for clients' defaults.

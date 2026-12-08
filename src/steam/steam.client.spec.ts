@@ -95,6 +95,33 @@ describe('Steam contract and safe transport', () => {
       lastPlayedAt: null,
     });
   });
+  it('treats absent owned games as 0 recent minutes when recent list is complete and null when truncated', () => {
+    const twoGames = {
+      response: {
+        game_count: 2,
+        games: [
+          { appid: 730, name: 'CS2', playtime_forever: 120 },
+          { appid: 570, name: 'Dota 2', playtime_forever: 60 },
+        ],
+      },
+    };
+    expect(
+      parseLibrary(twoGames, {
+        response: { total_count: 1, games: [{ appid: 730, playtime_2weeks: 20 }] },
+      }),
+    ).toMatchObject([
+      { appId: 730, playtimeTwoWeeksMinutes: 20 },
+      { appId: 570, playtimeTwoWeeksMinutes: 0 },
+    ]);
+    expect(
+      parseLibrary(twoGames, {
+        response: { total_count: 2, games: [{ appid: 730, playtime_2weeks: 20 }] },
+      }),
+    ).toMatchObject([
+      { appId: 730, playtimeTwoWeeksMinutes: 20 },
+      { appId: 570, playtimeTwoWeeksMinutes: null },
+    ]);
+  });
   it('accepts an explicitly empty public library', () => {
     expect(parseLibrary({ response: { game_count: 0 } }, { response: { total_count: 0 } })).toEqual(
       [],

@@ -15,8 +15,9 @@ export async function createApp(): Promise<NestExpressApplication> {
   app.disable('x-powered-by');
   app.use(helmet());
   app.use((request: Request, response: Response, next: NextFunction) => {
+    const path = request.path.toLowerCase();
     response.setHeader('Cache-Control', 'no-store');
-    if (request.path.startsWith('/auth') || request.path.startsWith('/admin')) {
+    if (path.startsWith('/auth') || path.startsWith('/admin')) {
       response.setHeader('Pragma', 'no-cache');
     }
     next();
@@ -44,27 +45,29 @@ export async function createApp(): Promise<NestExpressApplication> {
       transformOptions: { enableImplicitConversion: false },
     }),
   );
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('vo1d-blog API')
-    .setDescription(
-      'Public content and database-session administration. Writes require an allowed Origin. Login sets an HttpOnly cookie; use credentials: include.',
-    )
-    .setVersion('')
-    .addCookieAuth(
-      config.sessionCookieName,
-      {
-        type: 'apiKey',
-        in: 'cookie',
-        description: 'HttpOnly cookie set by POST /auth/login',
-      },
-      'cookie',
-    )
-    .build();
-  const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('docs', app, document, {
-    jsonDocumentUrl: 'docs-json',
-    swaggerOptions: { persistAuthorization: false, withCredentials: true },
-  });
+  if (config.nodeEnv !== 'production') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('vo1d-blog API')
+      .setDescription(
+        'Public content and database-session administration. Writes require an allowed Origin. Login sets an HttpOnly cookie; use credentials: include.',
+      )
+      .setVersion('1.0.0')
+      .addCookieAuth(
+        config.sessionCookieName,
+        {
+          type: 'apiKey',
+          in: 'cookie',
+          description: 'HttpOnly cookie set by POST /auth/login',
+        },
+        'cookie',
+      )
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('docs', app, document, {
+      jsonDocumentUrl: 'docs-json',
+      swaggerOptions: { persistAuthorization: false, withCredentials: true },
+    });
+  }
   await app.init();
   return app;
 }

@@ -60,4 +60,26 @@ describe('Steam presence freshness', () => {
       refreshAfterMs: 180000,
     });
   });
+  it('retains all active appIds across multiple accounts', async () => {
+    const config = new AppConfigService(new ConfigService<Environment, true>());
+    const accounts = [
+      { name: 'primary', steamId: '76561198000000000', apiKey: 'key-1' },
+      { name: 'secondary', steamId: '76561198000000001', apiKey: 'key-2' },
+    ];
+    vi.spyOn(config, 'steam', 'get').mockReturnValue({
+      enabled: true,
+      accounts,
+      ...accounts[0]!,
+      intervalMs: 300000,
+      timeoutMs: 1000,
+    });
+    const client = new SteamClient(config);
+    vi.spyOn(client, 'getPlayingApp').mockResolvedValueOnce(999).mockResolvedValueOnce(730);
+    const service = new SteamPresenceService(config, client);
+    expect(await service.read()).toMatchObject({
+      state: 'playing',
+      appId: 999,
+      appIds: [999, 730],
+    });
+  });
 });

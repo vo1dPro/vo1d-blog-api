@@ -58,15 +58,16 @@ export function parseLibrary(owned: unknown, recent: unknown): SteamLibraryGame[
     new Set(games.map((g) => g.appid)).size !== games.length
   )
     throw new SteamUpstreamError('INVALID_RESPONSE');
-  const recentGames = new Map(
-    (recentResult.data.response.games ?? []).map((g) => [g.appid, g.playtime_2weeks]),
-  );
+  const recentList = recentResult.data.response.games ?? [];
+  const recentGames = new Map(recentList.map((g) => [g.appid, g.playtime_2weeks]));
+  const recentComplete =
+    recentResult.data.response.total_count !== undefined &&
+    recentResult.data.response.total_count <= recentList.length;
   return games.map((game) => ({
     appId: game.appid,
     name: game.name,
     playtimeMinutes: game.playtime_forever,
-    playtimeTwoWeeksMinutes:
-      recentGames.get(game.appid) ?? (recentResult.data.response.total_count === 0 ? 0 : null),
+    playtimeTwoWeeksMinutes: recentGames.get(game.appid) ?? (recentComplete ? 0 : null),
     lastPlayedAt: game.rtime_last_played ? new Date(game.rtime_last_played * 1000) : null,
   }));
 }

@@ -44,8 +44,14 @@ export class CreateBookDto {
   @Matches(/\S/, { message: 'sourceName must contain at least one non-whitespace character' })
   sourceName?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, example: 'https://example.com/book' })
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: 2048,
+    example: 'https://example.com/book',
+  })
   @IsOptional()
+  @MaxLength(2048)
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   sourceUrl?: string | null;
 

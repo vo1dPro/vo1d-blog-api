@@ -9,7 +9,7 @@ import {
 import { getTweet } from 'react-tweet/api';
 import { PrismaService } from '../database/prisma.service.js';
 import type { PaginationQueryDto } from '../common/dto/pagination.dto.js';
-import { fromXTweet, xPostId } from './x-adapter.js';
+import { fromXTweet, tokenizeText, xPostId } from './x-adapter.js';
 import { articleIdInText, XArticleResolver } from './x-article.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { XTextResolver } from './x-text.js';
@@ -47,31 +47,31 @@ export class CreationsService {
     });
   }
 
-  private async withFullText(payload: Prisma.InputJsonObject): Promise<Prisma.InputJsonObject> {
-    if (
-      payload.platform !== 'x' ||
-      typeof payload.id !== 'string' ||
-      !/^\d{10,25}$/.test(payload.id)
-    )
-      return payload;
-    const details = await this.texts.resolveDetails(payload.id, this.owner);
-    if (!details)
-      return payload.textStatus === 'complete'
-        ? payload
-        : { ...payload, textStatus: 'unavailable' };
-    const existingMetrics =
-      payload.metrics && typeof payload.metrics === 'object' && !Array.isArray(payload.metrics)
-        ? payload.metrics
-        : {};
-    const enriched = { ...payload, metrics: { ...existingMetrics, ...details.metrics } };
-    if (payload.textStatus === 'complete') return enriched;
-    // Older snapshots did not retain note_tweet. Verify them once through the cache.
-    return { ...enriched, body: [{ kind: 'text', text: details.text }], textStatus: 'complete' };
-  }
-
-  private async withArticle(payload: Prisma.JsonValue): Promise<Prisma.InputJsonObject> {
+  private async withFullText(payload: Prisma.JsonValue): Promise<Prisma.InputJsonObject> {
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return {};
     const post = payload as Prisma.InputJsonObject;
+    if (
+      post.platform !== 'x' ||
+      typeof post.id !== 'string' ||
+      !/^\d{10,25}$/.test(post.id)
+    )
+      return post;
+    const details = await this.texts.resolveDetails(post.id, this.owner);
+    if (!details)
+      return post.textStatus === 'complete'
+        ? post
+        : { ...post, textStatus: 'unavailable' };
+    const existingMetrics =
+      post.metrics && typeof post.metrics === 'object' && !Array.isArray(post.metrics)
+        ? post.metrics
+        : {};
+    const enriched = { ...post, metrics: { ...existingMetrics, ...details.metrics } };
+    if (post.textStatus === 'complete') return enriched;
+    // Older snapshots did not retain note_tweet. Verify them once through the cache.
+    return { ...enriched, body: tokenizeText(details.text), textStatus: 'complete' };
+  }
+
+  private async withArticle(post: Prisma.InputJsonObject): Promise<Prisma.InputJsonObject> {
     if (
       post.platform !== 'x' ||
       post.article ||
@@ -98,19 +98,24 @@ export class CreationsService {
   }
 
   async feed(query: PaginationQueryDto) {
-    const rows = await this.prisma.creationPost.findMany({
-      where: { deletedAt: null },
-      orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
-      skip: (query.page - 1) * query.pageSize,
-      take: query.pageSize,
-    });
-    const total = await this.prisma.creationPost.count({ where: { deletedAt: null } });
+    const [rows, total] = await this.prisma.$transaction(
+      [
+        this.prisma.creationPost.findMany({
+          where: { deletedAt: null },
+          orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+          skip: (query.page - 1) * query.pageSize,
+          take: query.pageSize,
+        }),
+        this.prisma.creationPost.count({ where: { deletedAt: null } }),
+      ],
+      { isolationLevel: 'RepeatableRead' },
+    );
     return {
       version: 1,
       mode: 'live',
       updatedAt: new Date().toISOString(),
       items: await Promise.all(
-        rows.map(async (row) => this.withFullText(await this.withArticle(row.payload))),
+        rows.map(async (row) => this.withArticle(await this.withFullText(row.payload))),
       ),
       page: query.page,
       pageSize: query.pageSize,
@@ -152,7 +157,7 @@ export class CreationsService {
     }
     if (!tweet) throw new NotFoundException('推文不存在、已转为私密或暂时不可读取。');
     const normalized = fromXTweet(tweet, this.owner);
-    const payload = await this.withFullText(await this.withArticle(normalized));
+    const payload = await this.withArticle(await this.withFullText(normalized));
     return this.prisma.$transaction(async (transaction) => {
       const row = await transaction.creationPost.upsert({
         where: { platform_externalId: { platform: 'x', externalId } },
@@ -176,10 +181,36 @@ export class CreationsService {
   }
 
   async delete(id: number) {
-    const result = await this.prisma.creationPost.updateMany({
-      where: { id, deletedAt: null },
-      data: { deletedAt: new Date(), payload: {} },
+    await this.prisma.$transaction(async (tx) => {
+      const row = await tx.creationPost.findUnique({
+        where: { id },
+        select: { id: true, platform: true, externalId: true, deletedAt: true },
+      });
+      if (!row || row.deletedAt) throw new NotFoundException('动态不存在或已被删除。');
+      const result = await tx.creationPost.updateMany({
+        where: { id, deletedAt: null },
+        data: { deletedAt: new Date(), payload: {} },
+      });
+      if (!result.count) throw new NotFoundException('动态不存在或已被删除。');
+      const entryId = `${row.platform}:${row.externalId}`;
+      const layoutRow = await tx.creationLayout.findUnique({ where: { id: 1 } });
+      if (!layoutRow) return;
+      const parsed = layoutSchema.safeParse({
+        ...(layoutRow.config as object),
+        revision: layoutRow.revision,
+      });
+      if (!parsed.success || !parsed.data.entries.some((entry) => entry.id === entryId)) return;
+      const { categories, entries } = parsed.data;
+      await tx.creationLayout.update({
+        where: { id: 1 },
+        data: {
+          revision: { increment: 1 },
+          config: {
+            categories,
+            entries: entries.filter((entry) => entry.id !== entryId),
+          },
+        },
+      });
     });
-    if (!result.count) throw new NotFoundException('动态不存在或已被删除。');
   }
 }

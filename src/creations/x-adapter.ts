@@ -16,6 +16,24 @@ function decode(value: string): string {
   return value.replace(/&(amp|lt|gt|quot|#39);/g, (match, name: string) => entities[name] ?? match);
 }
 
+export function tokenizeText(
+  value: string,
+): { kind: 'text' | 'link' | 'hashtag' | 'mention'; text: string }[] {
+  return decode(value.trim())
+    .split(/(https?:\/\/[^\s]+|[#＃][\p{L}\p{N}_]+|@[A-Za-z0-9_]+)/gu)
+    .filter(Boolean)
+    .map((part) => ({
+      kind: /^https?:\/\//.test(part)
+        ? 'link'
+        : /^[#＃]/.test(part)
+          ? 'hashtag'
+          : part.startsWith('@')
+            ? 'mention'
+            : 'text',
+      text: part,
+    }));
+}
+
 function normalizeContent(tweet: Pick<Tweet, 'user' | 'text' | 'entities' | 'mediaDetails' | 'photos' | 'video'>) {
   let text = tweet.text;
   for (const link of tweet.entities?.urls ?? []) text = text.replaceAll(link.url, link.expanded_url);
@@ -45,10 +63,7 @@ function normalizeContent(tweet: Pick<Tweet, 'user' | 'text' | 'entities' | 'med
       avatarUrl: tweet.user.profile_image_url_https,
       verified: tweet.user.verified || tweet.user.is_blue_verified,
     },
-    body: decode(text.trim()).split(/(https?:\/\/[^\s]+|[#＃][\p{L}\p{N}_]+|@[A-Za-z0-9_]+)/gu).filter(Boolean).map(part => ({
-      kind: /^https?:\/\//.test(part) ? 'link' : /^[#＃]/.test(part) ? 'hashtag' : part.startsWith('@') ? 'mention' : 'text',
-      text: part,
-    })),
+    body: tokenizeText(text),
     media,
   };
 }
