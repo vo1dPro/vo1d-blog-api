@@ -11,6 +11,8 @@ for url in https://github.com/vo1dPro/vo1d-blog-api.git https://gitee.com/Y1yesh
   [[ "$(as_builder git ls-remote --exit-code "$url" refs/heads/main | cut -f1)" == "$target" ]]
 done
 
+exec 8</usr/local/lib/vo1d-visitor
+flock -w 480 8
 cd /home/ubuntu/projects/vo1d-blog-api
 dc() { docker compose -f docker-compose.yml -f deploy/compose.production.yml --profile app "$@"; }
 dc config -q
@@ -47,6 +49,7 @@ rollback() {
   healthy
   exit 1
 }
+(cd / && /bin/bash /usr/local/lib/vo1d-api/migrate.sh "$target")
 docker tag "$previous" vo1d-blog-api:auto-previous
 trap rollback ERR TERM INT
 docker tag "$candidate" "$active"

@@ -1,5 +1,5 @@
 [Unit]
-Description=Build the API from Gitee
+Description=Stage the API bundle from Gitee
 OnSuccess=vo1d-release.service
 Wants=network-online.target
 After=network-online.target visitor.swapfile.swap
@@ -11,13 +11,10 @@ User=vo1d-api
 Group=vo1d-api
 StateDirectory=vo1d-api
 StateDirectoryMode=0700
-MemoryMax=360M
-MemorySwapMax=650M
+MemoryMax=160M
+MemorySwapMax=64M
 CPUQuota=85%
 Nice=10
-Environment=RAYON_NUM_THREADS=2
-Environment=GOMAXPROCS=2
-Environment=NODE_OPTIONS=--max-old-space-size=512
 WorkingDirectory=/var/lib/vo1d-api
 Environment=HOME=/var/lib/vo1d-api
 Environment=PATH=/usr/local/bin:/usr/bin:/bin

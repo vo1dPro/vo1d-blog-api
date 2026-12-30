@@ -30,24 +30,27 @@ if [[ -n "$previous" ]]; then
   git --git-dir="$repo" merge-base --is-ancestor "$previous" "$target"
 fi
 
-# The pinned runtime supplies production dependencies. Never silently use stale ones.
 if ! git --git-dir="$repo" diff --quiet "$previous" "$target" -- \
-    prisma prisma.config.ts Dockerfile docker-compose.yml deploy/compose.production.yml \
+    prisma.config.ts Dockerfile docker-compose.yml deploy/compose.production.yml \
     package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc .node-version; then
-  echo 'Manual release required: review migrations, runtime or dependency changes.' >&2
+  echo 'Runtime or dependencies changed: refresh the pinned production base before release.' >&2
   exit 1
 fi
+ref=refs/heads/deploy-build
+artifact=$(git ls-remote "$remote" "$ref" | cut -f1)
+if [[ -z "$artifact" || "$artifact" != "$(git ls-remote "$upstream" "$ref" | cut -f1)" ]]; then
+  echo "Waiting for build of $target"
+  exit 0
+fi
+git --git-dir="$repo" fetch --no-tags "$remote" "$ref:$ref"
+[[ "$(git --git-dir="$repo" rev-parse "$ref")" == "$artifact" ]]
+[[ "$(git --git-dir="$repo" show "$artifact:SOURCE_REVISION")" == "$target" ]] || exit 0
 exec 8</usr/local/lib/vo1d-visitor
 flock -w 600 8
-test "$(df -Pm "$state" | awk 'NR==2 {print $4}')" -ge 1400
 work=$(mktemp -d "$state/build.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
-git --git-dir="$repo" archive "$target" | tar -x -C "$work"
-(
-  cd "$work"
-  pnpm install --frozen-lockfile --prefer-offline --ignore-scripts
-  pnpm run build
-)
+git --git-dir="$repo" archive "$artifact" dist | tar -x -C "$work"
+echo "Fetched build $artifact for $target from Gitee"
 test -s "$work/dist/main.js"
 test -z "$(find "$work/dist" ! -type f ! -type d -print -quit)"
 [[ "$(head_of "$remote")" == "$target" && "$(head_of "$upstream")" == "$target" ]] || exit 0

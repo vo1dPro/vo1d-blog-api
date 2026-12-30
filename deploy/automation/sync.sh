@@ -11,19 +11,23 @@ head_of() {
 target=$(head_of "$github")
 mirror=$(head_of "$gitee")
 [[ "$target" =~ ^[a-f0-9]{40}$ && "$mirror" =~ ^[a-f0-9]{40}$ ]]
-if [[ "$target" == "$mirror" && "${1:-}" != --check ]]; then exit 0; fi
-
-git fetch --no-tags "$github" refs/heads/main:refs/heads/main
-[[ "$(git rev-parse refs/heads/main)" == "$target" ]]
-git merge-base --is-ancestor "$mirror" "$target" || {
-  echo "Gitee is ahead or divergent. Refusing to overwrite main." >&2
-  exit 1
-}
 export GIT_SSH_COMMAND="ssh -F /dev/null -i $CREDENTIALS_DIRECTORY/gitee -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/usr/local/lib/vo1d-api/known_hosts -o ConnectTimeout=12"
-if [[ "${1:-}" == --check ]]; then
-  git push --dry-run "$push_url" "$target:refs/heads/main"
-  exit 0
+if [[ "$target" != "$mirror" ]]; then
+  git fetch --no-tags "$github" refs/heads/main:refs/heads/main
+  [[ "$(git rev-parse refs/heads/main)" == "$target" ]]
+  git merge-base --is-ancestor "$mirror" "$target"
+  git push "$push_url" "$target:refs/heads/main"
+  [[ "$(head_of "$gitee")" == "$target" ]]
+  echo "Mirrored $target"
 fi
-git push "$push_url" "$target:refs/heads/main"
-[[ "$(head_of "$gitee")" == "$target" ]]
-echo "Mirrored $target"
+
+# Mirror only completed builds of the current main, without resetting history.
+ref=refs/heads/deploy-build
+artifact=$(git ls-remote "$github" "$ref" | cut -f1)
+[[ -n "$artifact" ]] || exit 0
+[[ "$(git ls-remote "$gitee" "$ref" | cut -f1)" != "$artifact" ]] || exit 0
+git fetch --no-tags "$github" "$ref:$ref"
+[[ "$(git rev-parse "$ref")" == "$artifact" ]]
+[[ "$(git show "$artifact:SOURCE_REVISION")" == "$target" ]] || exit 0
+git push "$push_url" "$artifact:$ref"
+echo "Mirrored build $artifact for $target"

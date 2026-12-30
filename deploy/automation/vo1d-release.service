@@ -6,10 +6,10 @@ After=vo1d-api.service
 [Service]
 Type=oneshot
 ExecStart=/bin/bash /usr/local/lib/vo1d-api/release.sh
-TimeoutStartSec=10min
+TimeoutStartSec=25min
 UMask=0077
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
-ReadWritePaths=/var/lib/vo1d-release /var/lib/vo1d-api
+ReadWritePaths=/var/lib/vo1d-migrate /var/lib/vo1d-release /var/lib/vo1d-api
 ProtectHome=read-only
