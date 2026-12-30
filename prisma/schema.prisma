@@ -25,6 +25,14 @@ datasource db {
   provider = "postgresql"
 }
 
+model ActivitySnapshot {
+  source    String   @id
+  data      Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("activity_snapshots")
+}
+
 enum ArticleStatus {
   DRAFT
   PUBLISHED

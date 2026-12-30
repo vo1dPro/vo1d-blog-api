@@ -7,6 +7,21 @@ import type { Environment } from './environment.js';
 export class AppConfigService {
   constructor(private readonly config: ConfigService<Environment, true>) {}
 
+  get activity() {
+    return {
+      enabled: this.config.get('ACTIVITY_ENABLED', { infer: true }),
+      secret: this.config.get('ACTIVITY_UPLOAD_SECRET', { infer: true }),
+      github: {
+        user: this.config.get('ACTIVITY_GITHUB_USER', { infer: true }),
+        token: this.config.get('ACTIVITY_GITHUB_TOKEN', { infer: true }),
+      },
+      gitee: {
+        user: this.config.get('ACTIVITY_GITEE_USER', { infer: true }),
+        token: this.config.get('ACTIVITY_GITEE_TOKEN', { infer: true }),
+      },
+    };
+  }
+
   get nodeEnv(): Environment['NODE_ENV'] {
     return this.config.get('NODE_ENV', { infer: true });
   }

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ActivityModule } from './activity/activity.module.js';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -20,6 +21,7 @@ import { CreationsModule } from './creations/creations.module.js';
   imports: [
     ConfigModule,
     DatabaseModule,
+    ActivityModule,
     AuthModule,
     MediaModule,
     SiteProfileModule,
