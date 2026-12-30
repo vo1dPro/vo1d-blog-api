@@ -1,0 +1,1 @@
+{"version":3,"file":"create-skill.dto.d.ts","sourceRoot":"","sources":["../../../src/skills/dto/create-skill.dto.ts"],"names":[],"mappings":"AAYA,qBAAa,cAAc;IAKzB,IAAI,EAAG,MAAM,CAAC;IAQd,OAAO,EAAG,MAAM,CAAC;IAOjB,WAAW,CAAC,EAAE,MAAM,GAAG,IAAI,CAAC;IAO5B,eAAe,CAAC,EAAE,MAAM,GAAG,IAAI,CAAC;IAOhC,SAAS,CAAC,EAAE,MAAM,CAAC;IAKnB,SAAS,CAAC,EAAE,OAAO,CAAC;CACrB"}
