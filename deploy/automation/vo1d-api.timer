@@ -1,0 +1,11 @@
+[Unit]
+Description=Poll GitHub and synchronize the api application
+
+[Timer]
+Unit=vo1d-sync-api.service
+OnBootSec=30s
+OnUnitInactiveSec=2min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
