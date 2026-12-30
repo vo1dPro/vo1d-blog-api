@@ -62,6 +62,7 @@ def upload():
     if total is None:
         raise ValueError('No lifetime counter')
     request = Request(endpoint, data=json.dumps({'total': total}).encode(), headers={
+        'User-Agent': 'xvo1d-usage/1.0',
         'Authorization': 'Bearer ' + os.environ['ACTIVITY_UPLOAD_SECRET'],
         'Origin': os.environ['ACTIVITY_ORIGIN'],
         'Content-Type': 'application/json',
