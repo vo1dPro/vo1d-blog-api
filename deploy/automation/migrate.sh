@@ -40,7 +40,9 @@ work=$(runuser -u ubuntu -- mktemp -d /var/lib/vo1d-migrate/job.XXXXXXXX)
 trap 'runuser -u ubuntu -- rm -rf -- "$work"' EXIT
 test -z "$(src ls-tree -r "$target" -- prisma | awk '$1 != "100644" {print $1}')"
 src archive "$target" prisma | runuser -u ubuntu -- tar -xf - -C "$work"
-for item in .env node_modules prisma.config.ts package.json; do
+# Prisma resolves its schema relative to the real config path, not a symlink.
+runuser -u ubuntu -- cp "$repo/prisma.config.ts" "$work/prisma.config.ts"
+for item in .env node_modules package.json; do
   runuser -u ubuntu -- ln -s "$repo/$item" "$work/$item"
 done
 prisma() {
