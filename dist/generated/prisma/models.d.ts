@@ -1,4 +1,5 @@
 export type * from './models/CreationPost.js';
+export type * from './models/ActivitySnapshot.js';
 export type * from './models/AdminUser.js';
 export type * from './models/AdminSession.js';
 export type * from './models/LoginThrottle.js';

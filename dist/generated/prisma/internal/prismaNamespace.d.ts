@@ -245,6 +245,7 @@ export type FieldRef<Model, FieldType> = runtime.FieldRef<Model, FieldType>;
 type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRef<Model, FieldType>;
 export declare const ModelName: {
     readonly CreationPost: "CreationPost";
+    readonly ActivitySnapshot: "ActivitySnapshot";
     readonly AdminUser: "AdminUser";
     readonly AdminSession: "AdminSession";
     readonly LoginThrottle: "LoginThrottle";
@@ -275,7 +276,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         omit: GlobalOmitOptions;
     };
     meta: {
-        modelProps: "creationPost" | "adminUser" | "adminSession" | "loginThrottle" | "siteProfile" | "mediaContent" | "mediaAsset" | "category" | "tag" | "article" | "articleTag" | "book" | "game" | "steamGame" | "steamSyncState" | "photo" | "skill" | "socialLink" | "creationLayout";
+        modelProps: "creationPost" | "activitySnapshot" | "adminUser" | "adminSession" | "loginThrottle" | "siteProfile" | "mediaContent" | "mediaAsset" | "category" | "tag" | "article" | "articleTag" | "book" | "game" | "steamGame" | "steamSyncState" | "photo" | "skill" | "socialLink" | "creationLayout";
         txIsolationLevel: TransactionIsolationLevel;
     };
     model: {
@@ -350,6 +351,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
                 count: {
                     args: Prisma.CreationPostCountArgs<ExtArgs>;
                     result: runtime.Types.Utils.Optional<Prisma.CreationPostCountAggregateOutputType> | number;
+                };
+            };
+        };
+        ActivitySnapshot: {
+            payload: Prisma.$ActivitySnapshotPayload<ExtArgs>;
+            fields: Prisma.ActivitySnapshotFieldRefs;
+            operations: {
+                findUnique: {
+                    args: Prisma.ActivitySnapshotFindUniqueArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivitySnapshotPayload> | null;
+                };
+                findUniqueOrThrow: {
+                    args: Prisma.ActivitySnapshotFindUniqueOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivitySnapshotPayload>;
+                };
+                findFirst: {
+                    args: Prisma.ActivitySnapshotFindFirstArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivitySnapshotPayload> | null;
+                };
+                findFirstOrThrow: {
+                    args: Prisma.ActivitySnapshotFindFirstOrThrowArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivitySnapshotPayload>;
+                };
+                findMany: {
+                    args: Prisma.ActivitySnapshotFindManyArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivitySnapshotPayload>[];
+                };
+                create: {
+                    args: Prisma.ActivitySnapshotCreateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivitySnapshotPayload>;
+                };
+                createMany: {
+                    args: Prisma.ActivitySnapshotCreateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                createManyAndReturn: {
+                    args: Prisma.ActivitySnapshotCreateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivitySnapshotPayload>[];
+                };
+                delete: {
+                    args: Prisma.ActivitySnapshotDeleteArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivitySnapshotPayload>;
+                };
+                update: {
+                    args: Prisma.ActivitySnapshotUpdateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivitySnapshotPayload>;
+                };
+                deleteMany: {
+                    args: Prisma.ActivitySnapshotDeleteManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateMany: {
+                    args: Prisma.ActivitySnapshotUpdateManyArgs<ExtArgs>;
+                    result: BatchPayload;
+                };
+                updateManyAndReturn: {
+                    args: Prisma.ActivitySnapshotUpdateManyAndReturnArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivitySnapshotPayload>[];
+                };
+                upsert: {
+                    args: Prisma.ActivitySnapshotUpsertArgs<ExtArgs>;
+                    result: runtime.Types.Utils.PayloadToResult<Prisma.$ActivitySnapshotPayload>;
+                };
+                aggregate: {
+                    args: Prisma.ActivitySnapshotAggregateArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.AggregateActivitySnapshot>;
+                };
+                groupBy: {
+                    args: Prisma.ActivitySnapshotGroupByArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ActivitySnapshotGroupByOutputType>[];
+                };
+                count: {
+                    args: Prisma.ActivitySnapshotCountArgs<ExtArgs>;
+                    result: runtime.Types.Utils.Optional<Prisma.ActivitySnapshotCountAggregateOutputType> | number;
                 };
             };
         };
@@ -1731,6 +1806,12 @@ export declare const CreationPostScalarFieldEnum: {
     readonly updatedAt: "updatedAt";
 };
 export type CreationPostScalarFieldEnum = (typeof CreationPostScalarFieldEnum)[keyof typeof CreationPostScalarFieldEnum];
+export declare const ActivitySnapshotScalarFieldEnum: {
+    readonly source: "source";
+    readonly data: "data";
+    readonly updatedAt: "updatedAt";
+};
+export type ActivitySnapshotScalarFieldEnum = (typeof ActivitySnapshotScalarFieldEnum)[keyof typeof ActivitySnapshotScalarFieldEnum];
 export declare const AdminUserScalarFieldEnum: {
     readonly id: "id";
     readonly email: "email";
@@ -2212,6 +2293,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter;
 export type GlobalOmitConfig = {
     creationPost?: Prisma.CreationPostOmit;
+    activitySnapshot?: Prisma.ActivitySnapshotOmit;
     adminUser?: Prisma.AdminUserOmit;
     adminSession?: Prisma.AdminSessionOmit;
     loginThrottle?: Prisma.LoginThrottleOmit;

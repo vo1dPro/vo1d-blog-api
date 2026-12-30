@@ -4,6 +4,18 @@ import type { Environment } from './environment.js';
 export declare class AppConfigService {
     private readonly config;
     constructor(config: ConfigService<Environment, true>);
+    get activity(): {
+        enabled: boolean;
+        secret: string;
+        github: {
+            user: string;
+            token: string;
+        };
+        gitee: {
+            user: string;
+            token: string;
+        };
+    };
     get nodeEnv(): Environment['NODE_ENV'];
     get steam(): {
         accounts: SteamAccount[];

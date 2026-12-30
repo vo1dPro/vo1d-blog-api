@@ -1,5 +1,14 @@
 import { z } from 'zod';
 declare const environmentSchema: z.ZodObject<{
+    ACTIVITY_ENABLED: z.ZodPipe<z.ZodDefault<z.ZodEnum<{
+        true: "true";
+        false: "false";
+    }>>, z.ZodTransform<boolean, "true" | "false">>;
+    ACTIVITY_GITHUB_USER: z.ZodDefault<z.ZodString>;
+    ACTIVITY_GITEE_USER: z.ZodDefault<z.ZodString>;
+    ACTIVITY_GITHUB_TOKEN: z.ZodDefault<z.ZodString>;
+    ACTIVITY_GITEE_TOKEN: z.ZodDefault<z.ZodString>;
+    ACTIVITY_UPLOAD_SECRET: z.ZodDefault<z.ZodString>;
     STEAM_ACCOUNTS: z.ZodDefault<z.ZodString>;
     STEAM_API_KEY: z.ZodDefault<z.ZodString>;
     STEAM_ID: z.ZodDefault<z.ZodString>;

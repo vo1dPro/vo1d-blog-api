@@ -5,6 +5,12 @@ const booleanFromString = z
     .default('false')
     .transform((value) => value === 'true');
 const environmentSchema = z.object({
+    ACTIVITY_ENABLED: booleanFromString,
+    ACTIVITY_GITHUB_USER: z.string().default('vo1dPro'),
+    ACTIVITY_GITEE_USER: z.string().default('Y1yesh1san'),
+    ACTIVITY_GITHUB_TOKEN: z.string().trim().default(''),
+    ACTIVITY_GITEE_TOKEN: z.string().trim().default(''),
+    ACTIVITY_UPLOAD_SECRET: z.string().default(''),
     STEAM_ACCOUNTS: z.string().default(''),
     STEAM_API_KEY: z
         .string()

@@ -18,7 +18,7 @@ let PublicCacheInterceptor = class PublicCacheInterceptor {
             request.path.startsWith('/') &&
             !request.path.startsWith('/admin') &&
             !request.path.startsWith('/auth');
-        if (!isPublicGet || request.path === '/health' || /^\/(?:games\/playing|creations(?:\/layout)?)\/?$/.test(request.path)) {
+        if (!isPublicGet || request.path === '/health' || /^\/(?:activity|games\/playing|creations(?:\/layout)?)\/?$/.test(request.path)) {
             response.setHeader('Cache-Control', 'no-store');
             return next.handle();
         }

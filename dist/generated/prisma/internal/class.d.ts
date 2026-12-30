@@ -129,6 +129,17 @@ export interface PrismaClient<in LogOpts extends Prisma.LogLevel = never, in out
         omit: OmitOpts;
     }>;
     /**
+     * `prisma.activitySnapshot`: Exposes CRUD operations for the **ActivitySnapshot** model.
+      * Example usage:
+      * ```ts
+      * // Fetch zero or more ActivitySnapshots
+      * const activitySnapshots = await prisma.activitySnapshot.findMany()
+      * ```
+      */
+    get activitySnapshot(): Prisma.ActivitySnapshotDelegate<ExtArgs, {
+        omit: OmitOpts;
+    }>;
+    /**
      * `prisma.adminUser`: Exposes CRUD operations for the **AdminUser** model.
       * Example usage:
       * ```ts

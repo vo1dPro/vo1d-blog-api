@@ -8,6 +8,11 @@ export * from './enums.js';
  */
 export type CreationPost = Prisma.CreationPostModel;
 /**
+ * Model ActivitySnapshot
+ *
+ */
+export type ActivitySnapshot = Prisma.ActivitySnapshotModel;
+/**
  * Model AdminUser
  *
  */

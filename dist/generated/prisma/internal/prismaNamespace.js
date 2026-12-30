@@ -68,6 +68,7 @@ export const JsonNull = runtime.JsonNull;
 export const AnyNull = runtime.AnyNull;
 export const ModelName = {
     CreationPost: 'CreationPost',
+    ActivitySnapshot: 'ActivitySnapshot',
     AdminUser: 'AdminUser',
     AdminSession: 'AdminSession',
     LoginThrottle: 'LoginThrottle',
@@ -105,6 +106,11 @@ export const CreationPostScalarFieldEnum = {
     payload: 'payload',
     deletedAt: 'deletedAt',
     createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+};
+export const ActivitySnapshotScalarFieldEnum = {
+    source: 'source',
+    data: 'data',
     updatedAt: 'updatedAt'
 };
 export const AdminUserScalarFieldEnum = {

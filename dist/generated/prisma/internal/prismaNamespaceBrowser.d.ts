@@ -27,6 +27,7 @@ export declare const JsonNull: import("@prisma/client/runtime/client").JsonNullC
 export declare const AnyNull: import("@prisma/client/runtime/client").AnyNullClass;
 export declare const ModelName: {
     readonly CreationPost: "CreationPost";
+    readonly ActivitySnapshot: "ActivitySnapshot";
     readonly AdminUser: "AdminUser";
     readonly AdminSession: "AdminSession";
     readonly LoginThrottle: "LoginThrottle";
@@ -66,6 +67,12 @@ export declare const CreationPostScalarFieldEnum: {
     readonly updatedAt: "updatedAt";
 };
 export type CreationPostScalarFieldEnum = (typeof CreationPostScalarFieldEnum)[keyof typeof CreationPostScalarFieldEnum];
+export declare const ActivitySnapshotScalarFieldEnum: {
+    readonly source: "source";
+    readonly data: "data";
+    readonly updatedAt: "updatedAt";
+};
+export type ActivitySnapshotScalarFieldEnum = (typeof ActivitySnapshotScalarFieldEnum)[keyof typeof ActivitySnapshotScalarFieldEnum];
 export declare const AdminUserScalarFieldEnum: {
     readonly id: "id";
     readonly email: "email";
