@@ -54,7 +54,7 @@ __decorate([
     __metadata("design:type", String)
 ], SocialLinkResponseDto.prototype, "platform", void 0);
 __decorate([
-    ApiProperty({ example: 'https://github.com/vo1dPro', format: 'uri' }),
+    ApiProperty({ example: 'https://github.com/xVO1D', format: 'uri' }),
     __metadata("design:type", String)
 ], SocialLinkResponseDto.prototype, "url", void 0);
 __decorate([

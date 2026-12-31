@@ -36,7 +36,7 @@ __decorate([
     __metadata("design:type", String)
 ], CreateSocialLinkDto.prototype, "platform", void 0);
 __decorate([
-    ApiProperty({ example: 'https://github.com/vo1dPro', format: 'uri', maxLength: 2048 }),
+    ApiProperty({ example: 'https://github.com/xVO1D', format: 'uri', maxLength: 2048 }),
     IsString(),
     MaxLength(2048),
     IsUrl({ protocols: ['http', 'https'], require_protocol: true }),
