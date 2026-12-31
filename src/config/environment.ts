@@ -8,7 +8,7 @@ const booleanFromString = z
 
 const environmentSchema = z.object({
   ACTIVITY_ENABLED: booleanFromString,
-  ACTIVITY_GITHUB_USER: z.string().default('vo1dPro'),
+  ACTIVITY_GITHUB_USER: z.string().default('xVO1D'),
   ACTIVITY_GITEE_USER: z.string().default('Y1yesh1san'),
   ACTIVITY_GITHUB_TOKEN: z.string().trim().default(''),
   ACTIVITY_GITEE_TOKEN: z.string().trim().default(''),

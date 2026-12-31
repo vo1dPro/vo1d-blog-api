@@ -7,7 +7,7 @@ as_builder() { runuser -u vo1d-api -- "$@"; }
 target=$(as_builder cat "$build/ready")
 [[ "$target" =~ ^[a-f0-9]{40}$ ]]
 [[ "$(cat "$state/deployed")" != "$target" ]] || exit 0
-for url in https://github.com/vo1dPro/vo1d-blog-api.git https://gitee.com/Y1yesh1san/vo1d-blog-api.git; do
+for url in https://github.com/xVO1D/vo1d-blog-api.git https://gitee.com/Y1yesh1san/vo1d-blog-api.git; do
   [[ "$(as_builder git ls-remote --exit-code "$url" refs/heads/main | cut -f1)" == "$target" ]]
 done
 

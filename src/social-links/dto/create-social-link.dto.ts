@@ -26,7 +26,7 @@ export class CreateSocialLinkDto {
   })
   platform!: string;
 
-  @ApiProperty({ example: 'https://github.com/vo1dPro', format: 'uri', maxLength: 2048 })
+  @ApiProperty({ example: 'https://github.com/xVO1D', format: 'uri', maxLength: 2048 })
   @IsString()
   @MaxLength(2048)
   @IsUrl({ protocols: ['http', 'https'], require_protocol: true })

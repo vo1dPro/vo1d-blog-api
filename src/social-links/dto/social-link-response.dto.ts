@@ -12,7 +12,7 @@ export class SocialLinkResponseDto {
   @ApiProperty({ example: 'github' })
   platform!: string;
 
-  @ApiProperty({ example: 'https://github.com/vo1dPro', format: 'uri' })
+  @ApiProperty({ example: 'https://github.com/xVO1D', format: 'uri' })
   url!: string;
 
   @ApiProperty({ example: 'github' })
